@@ -1,0 +1,91 @@
+apiVersio: v1
+kind: Namespace
+metadata:
+  name: demo
+
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: employee-config
+  namespace: demo
+data:
+  APP_NAME: "ecommerce-app"
+  APP_ENV: "DEV"
+  
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: employee-secret
+  namespace: demo
+type: Opaque
+stringData:
+  DB_USERNAME: "admin"
+  DB_PASSWORD: "admin123"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-deployment
+  namespace: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: jobportal
+  template:
+    metadata:
+      labels:
+        app: jobportal
+    spec:
+      containers:
+      - name: employee-container
+       image: nginx:latest
+       ports:
+         - containerPort: 80
+       envFrom: 
+         - configMapRef:
+           name: employee-config
+
+        env:
+          - name: DB_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: employee-secret
+                key: DB_USERNAME
+     
+        
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-deployment
+  namespace: Dev
+spec:
+  replicas: 3
+  selectors:
+    matchLabels:
+      app: ngnix
+  template:
+    metadata:
+     labels:
+       app: ngnix
+    spec:
+      containers:
+        - name: ngnix-container
+          image: ngnix:latest
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef: 
+                  name : employee-config
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: employee-secret
+                  key: DB_USERNAME

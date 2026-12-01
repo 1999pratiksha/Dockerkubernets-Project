@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: employee-config
+  namespace: dev
+data:
+  APP_NAME: "Ecommerce-app"
+  APP_ENV: "Dev"
+---
+#secret
+apiVersion: v1
+kind: Secret
+metadata:
+  name: employee-secret
+  namespace: dev
+type: Opaque
+stringData:
+  DB_USERNAME: "admin"
+  DB_PASSWORD: "admin123"
+
+---
+#Deployment
+apiVesrion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-deployment
+  namespace: dev
+spec:
+  replicas: 3
+  selectors:
+    matchLabels:
+      app: ngnix
+  template:
+    metadata:
+      labels:
+        app:ngnix
+    spec:
+      containers:
+        - name: employee-container
+          image: ngnix:latest
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+              name: employee-config
+
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: emplyee-secret
+                  key: DB_USERNAME
+  
+
+
+appVersion: apps/v1
+kind: DeamonSet
+metadata:
+  name: employee-daemonset
+  namespace: Dev
+spec:
+  selector:
+    matchLabels:
+      app: ngnix
+  template:
+    metadata:
+      labels:
+        app: ngnix
+    containers:
+       - name: employee-container
+         image: ngnix:latest
+         ports:
+           - containerPort: 80
+

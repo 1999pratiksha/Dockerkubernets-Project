@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: employee-deployment
+  namespace: employee
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: employee
+  template:
+    metadata:
+      labels:
+        app: employee
+    spec:
+      containers:
+        - name: employee-container
+          image: naikpratiksha06/pythonapp:v1
+          ports:
+            - containerPort: 5000
+
+          envFrom:
+           - configMapRef: 
+                name: employee-configmap
+           - secretRef: 
+                name: employee-secret
+
+      
+
+
+
+           
+            
+
+
+
